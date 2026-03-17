@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Shopping Agent Control Center</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light dark;
+			--bg: #0f172a;
+			--bg-accent: rgba(30, 41, 59, 0.8);
+			--glass: rgba(15, 23, 42, 0.72);
+			--surface: #ffffff;
+			--text: #0f172a;
+			--muted: #64748b;
+			--primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+			--primary-solid: #6366f1;
+			--danger: #ef4444;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.25), transparent 45%),
+				radial-gradient(circle at 100% 0%, rgba(236, 72, 153, 0.22), transparent 55%),
+				radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.25), transparent 45%),
+				var(--bg);
+			color: var(--surface);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 48px 24px;
+		}
+
+		main {
+			width: min(1120px, 100%);
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 40px;
+			backdrop-filter: blur(18px);
+			background: rgba(15, 23, 42, 0.35);
+			border-radius: 32px;
+			border: 1px solid rgba(148, 163, 184, 0.1);
+			padding: 48px;
+			box-shadow: 0 28px 80px rgba(15, 23, 42, 0.45);
+		}
+
+		@media (max-width: 900px) {
+			main {
+				grid-template-columns: 1fr;
+				padding: 32px;
+			}
+		}
+
+		header h1 {
+			font-size: clamp(2.5rem, 4vw, 3.4rem);
+			margin: 0 0 24px;
+			line-height: 1.1;
+			letter-spacing: -0.04em;
+		}
+
+		header p {
+			margin: 0;
+			font-size: 1.1rem;
+			color: rgba(226, 232, 240, 0.78);
+			max-width: 38ch;
+		}
+
+		.badges {
+			margin-top: 32px;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+		}
+
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 14px;
+			border-radius: 999px;
+			background: rgba(148, 163, 184, 0.16);
+			font-size: 0.85rem;
+			color: rgba(226, 232, 240, 0.85);
+		}
+
+		.panel {
+			background: rgba(255, 255, 255, 0.07);
+			border-radius: 24px;
+			padding: 32px;
+			border: 1px solid rgba(148, 163, 184, 0.15);
+			box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+		}
+
+		form {
+			display: grid;
+			gap: 22px;
+		}
+
+		label {
+			display: block;
+			font-size: 0.95rem;
+			font-weight: 500;
+			margin-bottom: 8px;
+			color: rgba(226, 232, 240, 0.92);
+		}
+
+		input,
+		textarea,
+		select {
+			width: 100%;
+			padding: 14px 16px;
+			border-radius: 12px;
+			border: 1px solid rgba(148, 163, 184, 0.35);
+			background: rgba(15, 23, 42, 0.45);
+			color: var(--surface);
+			font-size: 1rem;
+			transition: border 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		input:focus,
+		textarea:focus,
+		select:focus {
+			outline: none;
+			border-color: rgba(129, 140, 248, 0.9);
+			box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+		}
+
+		textarea {
+			resize: vertical;
+			min-height: 96px;
+		}
+
+		button[type="submit"] {
+			position: relative;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			padding: 14px 22px;
+			border-radius: 999px;
+			border: none;
+			font-size: 1rem;
+			font-weight: 600;
+			color: #ffffff;
+			background-image: var(--primary);
+			cursor: pointer;
+			transition: transform 0.18s ease, box-shadow 0.18s ease;
+			box-shadow: 0 16px 28px rgba(148, 163, 255, 0.35);
+		}
+
+		button[type="submit"]:hover {
+			transform: translateY(-1px) scale(1.01);
+			box-shadow: 0 16px 36px rgba(129, 140, 248, 0.45);
+		}
+
+		button[type="submit"][data-loading="true"] {
+			cursor: progress;
+			opacity: 0.86;
+		}
+
+		.spinner {
+			width: 18px;
+			height: 18px;
+			border: 3px solid rgba(255, 255, 255, 0.35);
+			border-top-color: #fff;
+			border-radius: 50%;
+			animation: spin 0.8s linear infinite;
+			display: none;
+		}
+
+		button[data-loading="true"] .spinner {
+			display: inline-block;
+		}
+
+		@keyframes spin {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		.status {
+			margin-top: 8px;
+			font-size: 0.95rem;
+			color: rgba(226, 232, 240, 0.85);
+			min-height: 20px;
+		}
+
+		.status[data-state="error"] {
+			color: var(--danger);
+		}
+
+		.result {
+			margin-top: 24px;
+			padding: 20px;
+			border-radius: 18px;
+			border: 1px solid rgba(148, 163, 184, 0.25);
+			background: rgba(15, 23, 42, 0.55);
+		}
+
+		.result h2 {
+			margin: 0 0 12px;
+			font-size: 1.1rem;
+			color: rgba(226, 232, 240, 0.92);
+		}
+
+		.result pre {
+			margin: 0;
+			white-space: pre-wrap;
+			word-break: break-word;
+			font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+			font-size: 0.95rem;
+			line-height: 1.5;
+			color: rgba(226, 232, 240, 0.88);
+		}
+
+		footer {
+			margin-top: 32px;
+			font-size: 0.85rem;
+			color: rgba(226, 232, 240, 0.55);
+		}
+
+		footer span {
+			color: rgba(226, 232, 240, 0.8);
+			font-weight: 500;
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<section>
+			<header>
+				<p class="badge" style="background: rgba(99, 102, 241, 0.24); color: #fff; padding: 6px 12px; width: fit-content;">Live browser automation</p>
+				<h1>Delegate your cart to an agent.</h1>
+				<p>Describe what you need and our Groq-powered agent will search, open the best result, and add it to your cart in a live browser session.</p>
+			</header>
+			<div class="badges">
+				<span class="badge">Fast Groq inference</span>
+				<span class="badge">Responsible automation</span>
+				<span class="badge">No manual browsing</span>
+			</div>
+			<footer>
+				<p><span>Tip:</span> Keep instructions concise. The agent sticks to one product per run.</p>
+			</footer>
+		</section>
+		<section class="panel" aria-label="Shopping agent form">
+			<form id="agent-form">
+				<div class="field">
+					<label for="productQuery">What are you shopping for?</label>
+					<input id="productQuery" name="productQuery" type="text" placeholder="e.g. USB-C cable 1m" required>
+				</div>
+				<div class="field">
+					<label for="siteUrl">Storefront URL</label>
+					<input id="siteUrl" name="siteUrl" type="url" value="https://www.amazon.in/" required>
+				</div>
+				<div class="field">
+					<label for="quantity">Quantity</label>
+					<select id="quantity" name="quantity">
+						<option value="1" selected>1</option>
+						<option value="2">2</option>
+						<option value="3">3</option>
+						<option value="4">4</option>
+						<option value="5">5</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="notes">Extra guidance (optional)</label>
+					<textarea id="notes" name="notes" placeholder="Any must-have features, price caps, or delivery notes?"></textarea>
+				</div>
+				<button type="submit" id="run-button">
+					<span>Run shopping agent</span>
+					<span class="spinner" aria-hidden="true"></span>
+				</button>
+				<p id="status" class="status" role="status" aria-live="polite"></p>
+			</form>
+			<div id="result" class="result" hidden>
+				<h2>Agent summary</h2>
+				<pre id="result-summary"></pre>
+			</div>
+		</section>
+	</main>
+	<script>
+		const form = document.getElementById('agent-form');
+		const statusEl = document.getElementById('status');
+		const resultPanel = document.getElementById('result');
+		const resultSummary = document.getElementById('result-summary');
+		const runButton = document.getElementById('run-button');
+
+		const resolveApiBase = () => {
+			const { protocol, hostname, port } = window.location;
+
+			if (protocol === 'file:') {
+				return 'http://localhost:8000';
+			}
+
+			if (!port) {
+				const defaultPort = protocol === 'https:' ? '443' : '80';
+				if (defaultPort === '8000') {
+					return `${protocol}//${hostname}`;
+				}
+				return `${protocol}//${hostname}:8000`;
+			}
+
+			if (port !== '8000') {
+				return `${protocol}//${hostname}:8000`;
+			}
+
+			return window.location.origin;
+		};
+
+		const API_BASE_URL = resolveApiBase();
+
+		const setLoading = (isLoading) => {
+			runButton.dataset.loading = isLoading;
+			runButton.disabled = isLoading;
+			if (isLoading) {
+				statusEl.textContent = 'Launching agent...';
+				statusEl.dataset.state = '';
+			}
+		};
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			resultPanel.hidden = true;
+			statusEl.textContent = '';
+			statusEl.dataset.state = '';
+
+			const formData = new FormData(form);
+			const payload = {
+				productQuery: formData.get('productQuery').trim(),
+				siteUrl: formData.get('siteUrl').trim(),
+				quantity: Number(formData.get('quantity') || '1'),
+				notes: formData.get('notes').trim(),
+			};
+
+			if (!payload.productQuery) {
+				statusEl.textContent = 'Please describe the product you want.';
+				statusEl.dataset.state = 'error';
+				return;
+			}
+
+			setLoading(true);
+
+			try {
+				const response = await fetch(`${API_BASE_URL}/run-agent`, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify(payload),
+				});
+
+				const data = await response.json();
+
+				if (!response.ok) {
+					throw new Error(data.detail || 'Agent failed to complete the request.');
+				}
+
+				statusEl.textContent = 'Agent run complete. Review the summary below.';
+				statusEl.dataset.state = '';
+				resultSummary.textContent = data.summary || 'Agent finished without a summary.';
+				resultPanel.hidden = false;
+			} catch (error) {
+				statusEl.textContent = error.message || 'Something went wrong. Please try again.';
+				statusEl.dataset.state = 'error';
+			} finally {
+				setLoading(false);
+			}
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+dotenv
+browser_use
+langchain_groq
+fastapi
+uvicorn[standard]
